@@ -277,6 +277,37 @@ function vWelcome(){
   return `<section class="hero"><h1>Find the love that fits who you really are.</h1>
   <p class="lead">Answer a few honest questions, understand what you need, then see matches with clear reasons, including the friction.</p>
   <a class="btn" href="#quiz" data-a="start">${answered()?'Continue my journey':'Start my journey'}</a>
+  <section class="card" style="max-width:760px;margin:0 auto 24px;text-align:left">
+    <h2>Compare two people's answers</h2>
+    <p class="small mute">This section sends both profiles to your FastAPI backend and displays the result.</p>
+    <label class="small" for="apiBase"><b>Backend URL</b></label>
+    <div class="row" style="margin:6px 0 10px">
+      <input id="apiBase" type="url" value="http://127.0.0.1:8000" aria-label="Backend API URL" style="flex:1;min-width:220px;padding:10px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)">
+      <button class="btn ghost" type="button" data-a="api-check">Test connection</button>
+    </div>
+    <p id="apiStatus" class="small mute" role="status">Start the backend, then test the connection.</p>
+    <form id="apiForm">
+      <div class="grid g2">
+        <div><h3>Person one</h3>
+          <label class="small" for="personOneName">Name</label><input id="personOneName" required maxlength="50" value="Alex" style="width:100%;padding:10px;margin:4px 0 10px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)">
+          <label class="small" for="oneLove">Love language</label><select id="oneLove" style="width:100%;margin:4px 0 10px"><option value="words">Words</option><option value="quality_time" selected>Quality time</option><option value="acts_of_service">Acts of service</option><option value="gifts">Gifts</option><option value="physical_affection">Physical affection</option></select>
+          <label class="small" for="oneValue">Core value</label><select id="oneValue" style="width:100%;margin:4px 0 10px"><option value="honesty" selected>Honesty</option><option value="kindness">Kindness</option><option value="ambition">Ambition</option><option value="family">Family</option><option value="faith">Faith</option><option value="respect">Respect</option></select>
+          <label class="small" for="oneLifestyle">Lifestyle</label><select id="oneLifestyle" style="width:100%;margin:4px 0 10px"><option value="quiet">Quiet</option><option value="adventurous">Adventurous</option><option value="social">Social</option><option value="balanced" selected>Balanced</option></select>
+          <label class="small" for="onePriority">Life priority</label><select id="onePriority" style="width:100%;margin:4px 0 10px"><option value="education_career">Education and career</option><option value="family">Family</option><option value="personal_growth" selected>Personal growth</option><option value="community">Community</option><option value="creativity">Creativity</option></select>
+        </div>
+        <div><h3>Person two</h3>
+          <label class="small" for="personTwoName">Name</label><input id="personTwoName" required maxlength="50" value="Jordan" style="width:100%;padding:10px;margin:4px 0 10px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)">
+          <label class="small" for="twoLove">Love language</label><select id="twoLove" style="width:100%;margin:4px 0 10px"><option value="words">Words</option><option value="quality_time" selected>Quality time</option><option value="acts_of_service">Acts of service</option><option value="gifts">Gifts</option><option value="physical_affection">Physical affection</option></select>
+          <label class="small" for="twoValue">Core value</label><select id="twoValue" style="width:100%;margin:4px 0 10px"><option value="honesty">Honesty</option><option value="kindness" selected>Kindness</option><option value="ambition">Ambition</option><option value="family">Family</option><option value="faith">Faith</option><option value="respect">Respect</option></select>
+          <label class="small" for="twoLifestyle">Lifestyle</label><select id="twoLifestyle" style="width:100%;margin:4px 0 10px"><option value="quiet">Quiet</option><option value="adventurous">Adventurous</option><option value="social">Social</option><option value="balanced" selected>Balanced</option></select>
+          <label class="small" for="twoPriority">Life priority</label><select id="twoPriority" style="width:100%;margin:4px 0 10px"><option value="education_career">Education and career</option><option value="family">Family</option><option value="personal_growth" selected>Personal growth</option><option value="community">Community</option><option value="creativity">Creativity</option></select>
+        </div>
+      </div>
+      <button class="btn" type="submit" style="margin-top:12px">Compare answers</button>
+    </form>
+    <div id="apiResult" class="fr" role="status" aria-live="polite" style="margin-top:16px" hidden></div>
+    <p class="small mute" style="margin:12px 0 0">This compares four preferences. It is not a scientific test or a prediction of relationship success. Submitted answers are not saved by the backend.</p>
+  </section>
   <ul class="trust"><li><b>🔒 Private</b><br><span class="mute small">Answers stay on your device.</span></li>
   <li><b>🌿 No judgment</b><br><span class="mute small">There are no wrong answers, only yours.</span></li>
   <li><b>⏱ About 5 minutes</b><br><span class="mute small">${N} short questions, one at a time.</span></li></ul></section>`;
@@ -430,8 +461,45 @@ document.addEventListener('click',e=>{
   else if(a==='pass'){S.passed.push(id);save();location.hash='#matches'}
   else if(a==='unpass'){S.passed=[];save();render(false)}
   else if(a==='clear'){S.f={min:0,tag:'',sort:'best'};save();render(false)}
+  else if(a==='api-check'){
+    const base=$('#apiBase').value.trim().replace(/\/$/,'');
+    localStorage.setItem('soulmate-api-base',base);
+    $('#apiStatus').textContent='Checking backend…';
+    fetch(base+'/health').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
+      .then(data=>{$('#apiStatus').textContent='Connected successfully: '+data.status+'.'})
+      .catch(err=>{$('#apiStatus').textContent='Could not connect. Check the URL and confirm the backend is running. '+err.message});
+  }
   else if(a==='date'){const p=P.find(x=>x.id===id),t=$('#dateidea');t.hidden=false;
     t.innerHTML=`<b>First date idea:</b> ${TAGS[p.tags[0]].d} Keep it to 1–2 hours, in a public place.`}
+});
+document.addEventListener('submit',async e=>{
+  if(e.target.id!=='apiForm')return;
+  e.preventDefault();
+  const base=$('#apiBase').value.trim().replace(/\/$/,'');
+  localStorage.setItem('soulmate-api-base',base);
+  const result=$('#apiResult');
+  const profile=(prefix,nameId)=>({
+    name:$('#'+nameId).value.trim(),
+    answers:{
+      love_language:$('#'+prefix+'Love').value,
+      core_value:$('#'+prefix+'Value').value,
+      lifestyle:$('#'+prefix+'Lifestyle').value,
+      priority:$('#'+prefix+'Priority').value
+    }
+  });
+  result.hidden=false;result.textContent='Comparing answers with the backend…';
+  try{
+    const response=await fetch(base+'/compatibility',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({person_one:profile('one','personOneName'),person_two:profile('two','personTwoName')})
+    });
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.detail?JSON.stringify(data.detail):'Request failed ('+response.status+')');
+    result.innerHTML='<b>'+esc(data.person_one)+' and '+esc(data.person_two)+': '+data.compatibility_score+'% preference match</b><br>'+
+      esc(data.interpretation)+'<br><b>Shared:</b> '+(data.matching_areas.length?data.matching_areas.map(esc).join(', '):'None')+
+      '<br><b>Different:</b> '+(data.different_areas.length?data.different_areas.map(esc).join(', '):'None')+
+      '<br><span class="small">'+esc(data.disclaimer)+'</span>';
+  }catch(err){result.textContent='Could not compare answers. '+err.message+' Check that the backend is running and the Backend URL is correct.';}
 });
 document.addEventListener('input',e=>{
   const t=e.target;

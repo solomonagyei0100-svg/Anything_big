@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Soulmate Compass</title>
+<meta name="description" content="Understand what you need in a partner, then explore explainable compatibility insights.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ===== Design tokens (8px scale) ===== */
+:root{
+  --bg:#FFF7F0;--card:#fff;--ink:#3B1F4A;--mute:#6B5575;--line:#EBDDE3;
+  --plum:#3B1F4A;--rose:#E8577D;--btn:#B8305A;--onbtn:#fff;--gold:#F2B84B;--sage:#7FB7A4;--sageink:#2F6B58;
+  --soft:#FBEAF0;--sh:0 4px 18px rgba(59,31,74,.09);--r:18px;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#1A0F20;--card:#2B1935;--ink:#F7EBF1;--mute:#C9B4CD;--line:#46304F;
+  --btn:#FF9DB6;--onbtn:#2A0F1C;--rose:#FF7C9E;--gold:#F2B84B;--sage:#7FB7A4;--sageink:#A5DAC8;--soft:#3A2347;--sh:0 4px 18px rgba(0,0,0,.4);}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;padding-bottom:64px}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.2;margin:0 0 8px}
+h1{font-size:clamp(2rem,6vw,3rem)}h2{font-size:1.5rem}h3{font-size:1.15rem}
+p{margin:0 0 16px}
+.mute{color:var(--mute)}.small{font-size:.875rem}
+a{color:var(--btn)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ===== Layout ===== */
+header.top{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar{max-width:1040px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.logo{display:flex;align-items:center;gap:8px;font:700 1.15rem Fraunces,serif;color:var(--ink);text-decoration:none}
+.logo svg{width:28px;height:28px;fill:var(--rose);animation:pulse .4s ease 1}
+.logo:hover svg{animation:pulse .4s ease}
+@keyframes pulse{50%{transform:scale(1.2)}}
+.prog{height:4px;background:var(--line)}
+.prog i{display:block;height:100%;background:var(--rose);transition:width .35s ease}
+nav.tabs a{color:var(--ink);text-decoration:none;padding:8px 16px;border-radius:99px;font-weight:600;font-size:.9rem}
+nav.tabs a[aria-current=page]{background:var(--soft)}
+.desk{display:none}
+.mob{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:10}
+.mob a{display:flex;flex-direction:column;align-items:center;font-size:.75rem;padding:4px 16px;color:var(--mute);text-decoration:none;font-weight:600;border-radius:12px}
+.mob a[aria-current=page]{color:var(--btn)}.mob span{font-size:1.25rem}
+@media(min-width:720px){.desk{display:block}.mob{display:none}body{padding-bottom:0}}
+main{flex:1;width:100%;max-width:1040px;margin:0 auto;padding:24px 16px}
+.view.in{animation:in .3s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+footer{border-top:1px solid var(--line);text-align:center;padding:24px 16px;color:var(--mute);font-size:.875rem}
+
+/* ===== Components ===== */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:24px}
+.grid{display:grid;gap:16px}
+@media(min-width:720px){.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(2,1fr)}}
+.btn{font:600 1rem Inter,sans-serif;background:var(--btn);color:var(--onbtn);border:0;border-radius:99px;padding:12px 24px;cursor:pointer;text-decoration:none;display:inline-block;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px);box-shadow:var(--sh)}.btn:active{transform:scale(.97)}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.between{justify-content:space-between}
+.tag{display:inline-block;background:var(--soft);color:var(--ink);border-radius:99px;padding:2px 12px;font-size:.8rem;font-weight:500}
+.tag.s{background:color-mix(in srgb,var(--sage) 28%,transparent);color:var(--ink)}
+.hero{text-align:center;padding:40px 0}
+.hero p.lead{font-size:1.15rem;max-width:560px;margin:0 auto 24px;color:var(--mute)}
+.trust{list-style:none;padding:0;margin:40px 0 0;display:grid;gap:16px}
+@media(min-width:720px){.trust{grid-template-columns:repeat(3,1fr)}}
+.trust li{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.opt{display:block;width:100%;text-align:left;font:500 1rem Inter,sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px;margin-bottom:8px;cursor:pointer;transition:border-color .15s,transform .15s}
+.opt:hover{border-color:var(--rose)}.opt:active{transform:scale(.99)}
+.opt[aria-checked=true]{border-color:var(--btn);background:var(--soft);font-weight:600}
+input[type=range]{width:100%;accent-color:var(--btn);height:32px}
+.rk{display:flex;align-items:center;gap:8px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:8px 8px 8px 16px;margin-bottom:8px}
+.rk b{width:24px;color:var(--btn)}.rk span{flex:1}
+.ic{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-size:1rem}
+.ic:disabled{opacity:.35}
+.ring{position:relative;flex:none}
+.ring svg{transform:rotate(-90deg);display:block}
+.ring circle{fill:none;stroke-width:7;stroke-linecap:round}
+.ring .bg{stroke:var(--line)}
+.ring .fg{animation:ring .4s ease-out}
+@keyframes ring{from{stroke-dashoffset:var(--c)}}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:700 1rem Fraunces,serif}
+.bar-row{margin:12px 0}.bar-row .t{height:10px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar-row .t i{display:block;height:100%;border-radius:99px;transform-origin:left;animation:grow .4s ease-out}
+@keyframes grow{from{transform:scaleX(0)}}
+.fr{background:color-mix(in srgb,var(--gold) 22%,transparent);border-left:4px solid var(--gold);border-radius:8px;padding:8px 12px;font-size:.9rem}
+.filters{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end;margin-bottom:16px}
+.filters label{display:flex;flex-direction:column;font-size:.8rem;font-weight:600;gap:4px}
+select{font:1rem Inter;padding:8px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.skel{height:220px;border-radius:var(--r);background:linear-gradient(90deg,var(--line),var(--soft),var(--line));background-size:200% 100%;animation:sh 1s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.empty{text-align:center;padding:40px 16px}.empty .big{font-size:2.5rem}
+table{border-collapse:collapse;width:100%;min-width:560px}
+th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:.9rem}
+.scroll{overflow-x:auto}
+ul.clean{padding-left:20px;margin:0 0 16px}ul.clean li{margin-bottom:8px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <a class="logo" href="#welcome" aria-label="Soulmate Compass home">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+      Soulmate Compass
+    </a>
+    <nav class="tabs desk" id="navD" aria-label="Main"></nav>
+  </div>
+  <div class="prog" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="100" id="pg"><i id="pgi" style="width:0"></i></div>
+</header>
+<main id="app" tabindex="-1" aria-live="polite"></main>
+<nav class="mob" id="navM" aria-label="Main (mobile)"></nav>
+<footer>Insights are suggestions, not predictions. Trust your own judgment.<br>Your answers stay on this device. Nothing is sent anywhere.</footer>
+
+<script>
+/* ============================================================
+   1. DATA (all mocked)
+   ============================================================ */
+const CATS=[
+  {k:'Values',w:1.3},{k:'Lifestyle',w:1},{k:'Communication',w:1.2},{k:'Love languages',w:.9},{k:'Dealbreakers',w:1}
+];
+const AXES=['Values','Lifestyle','Communication','Affection','Boundaries'];
+const yn=[{l:'Yes, this is a must',v:1},{l:'Nice, but not essential',v:0}];
+/* t: s=slider, c=cards, r=rank (score = how highly item 1 is ranked), y=yes/no dealbreaker */
+const Q=[
+ {c:0,t:'s',n:'family closeness',q:'How central is family in the life you want?',lo:'Important, but not central',hi:'The center of my life'},
+ {c:0,t:'s',n:'shared faith',q:'How much does shared faith or spirituality matter to you?',lo:'Barely matters',hi:'Matters a great deal'},
+ {c:0,t:'c',n:'ambition',q:'Which sounds most like your relationship with ambition?',o:[{l:'Steady and balanced: work is a part of life',v:.2},{l:'Driven, but I protect my time with people',v:.6},{l:'I’m building something big and it takes a lot',v:.95}]},
+ {c:0,t:'r',n:'money mindset',q:'Rank what matters most when a couple handles money.',items:['Saving for security','Enjoying life now','Being generous','Staying independent']},
+ {c:1,t:'s',n:'social energy',q:'How do you recharge?',lo:'Quiet time at home',hi:'Out with people'},
+ {c:1,t:'c',n:'routine',q:'Pick the rhythm that feels like you.',o:[{l:'Predictable routines keep me calm',v:.15},{l:'A mix of plans and open space',v:.5},{l:'Spontaneous: I decide as I go',v:.9}]},
+ {c:1,t:'s',n:'love of travel',q:'How much do you want travel in your life?',lo:'Home is my favorite place',hi:'I want to see the world'},
+ {c:1,t:'c',n:'ideal weekend',q:'Your ideal Saturday?',o:[{l:'Cooking at home, a film, early night',v:.15},{l:'A market, a walk, maybe friends for dinner',v:.5},{l:'A day trip, then a lively night out',v:.9}]},
+ {c:2,t:'c',n:'handling conflict',q:'When tension rises, I usually…',o:[{l:'Take some space first, then talk',v:.15},{l:'Bring it up gently within a day',v:.55},{l:'Talk about it right away',v:.95}]},
+ {c:2,t:'s',n:'daily sharing',q:'How much do you like to share about your day?',lo:'Just the highlights',hi:'Everything, big and small'},
+ {c:2,t:'s',n:'directness',q:'How comfortable are you with direct, honest feedback?',lo:'I prefer it softened',hi:'Straight talk, please'},
+ {c:2,t:'r',n:'repairing after arguments',q:'Rank what helps you repair after an argument.',items:['A sincere apology','Time alone','A hug','Talking it through']},
+ {c:3,t:'r',n:'feeling loved',q:'Rank how you feel most loved.',items:['Kind words','Quality time','Physical touch','Helpful acts']},
+ {c:3,t:'s',n:'physical affection',q:'How much physical affection feels right day to day?',lo:'A little goes far',hi:'Lots, all the time'},
+ {c:3,t:'s',n:'public affection',q:'How do you feel about affection in public?',lo:'Keep it private',hi:'Happy to show it'},
+ {c:3,t:'c',n:'ways of caring',q:'Which gesture would touch you most?',o:[{l:'A handwritten note',v:.2},{l:'A planned evening, just us',v:.5},{l:'A surprise weekend away',v:.9}]},
+ {c:4,t:'y',n:'wanting children',q:'A partner who wants children is…',o:yn},
+ {c:4,t:'y',n:'non-smoking',q:'A partner who doesn’t smoke is…',o:yn},
+ {c:4,t:'y',n:'openness to relocating',q:'A partner who is open to relocating is…',o:yn},
+ {c:4,t:'y',n:'shared faith practice',q:'A partner who shares my faith or spiritual practice is…',o:yn}
+];
+const TAGS={
+ Hiking:{s:'What’s the best trail you’ve ever walked, and who were you with?',d:'A sunrise walk on an easy trail with a flask of tea and a shared snack.'},
+ Cooking:{s:'What dish would you cook for someone you really like?',d:'Cook one new recipe together, pick it by swapping favorite ingredients.'},
+ Books:{s:'Which book changed how you see things?',d:'Browse a secondhand bookshop and swap one pick each, then read a page aloud over coffee.'},
+ 'Live music':{s:'What’s the best show you’ve been to?',d:'Catch a small local gig, or an open-mic night where there’s no pressure.'},
+ Travel:{s:'Where did you go that surprised you?',d:'Visit a neighborhood neither of you knows, with no map for the first hour.'},
+ Art:{s:'What’s something you’ve made or loved looking at lately?',d:'Wander a small gallery and each pick a favorite piece to explain.'},
+ 'Board games':{s:'Are you a competitive player or a cooperative one?',d:'A café with games on the shelf: start with a cooperative one.'},
+ Coffee:{s:'How do you take your coffee, and what does your morning look like?',d:'A slow coffee at a place new to both of you, phones away.'},
+ Volunteering:{s:'What cause do you give your time to, and why that one?',d:'Spend an hour volunteering together, then share a meal.'},
+ Dancing:{s:'When did you last dance without caring who watched?',d:'A beginner’s dance class, where everyone is equally clumsy.'},
+ Film:{s:'What film can you rewatch endlessly?',d:'An outdoor or matinee screening, then a long walk to talk about it.'},
+ Gardening:{s:'What are you growing, or hoping to grow?',d:'Visit a botanical garden or plant market and choose a plant to share.'}
+};
+/* c = trait centers for categories 0-3, s = seed, d = must-have attributes [kids, non-smoker, relocate, faith] */
+const P=[
+ {id:'amara',n:'Amara',a:29,job:'Nurse',bio:'Weekend cook, family-first, laughs loudly. Looking for steady kindness.',tags:['Cooking','Books','Volunteering','Coffee'],c:[.85,.3,.6,.65],s:3,d:[1,1,0,1]},
+ {id:'mateo',n:'Mateo',a:33,job:'Architect',bio:'Sketchbook in my bag, trail shoes by the door. I like quiet mornings and big views.',tags:['Hiking','Art','Travel','Coffee'],c:[.5,.7,.5,.55],s:8,d:[1,1,1,0]},
+ {id:'priya',n:'Priya',a:27,job:'Product designer',bio:'Always planning the next trip. I say what I think, kindly.',tags:['Travel','Film','Dancing','Cooking'],c:[.45,.85,.85,.7],s:14,d:[0,1,1,0]},
+ {id:'jonas',n:'Jonas',a:36,job:'High-school teacher',bio:'Board games, bad puns, and a very good lasagna. Slow to anger, quick to apologize.',tags:['Board games','Cooking','Books','Gardening'],c:[.7,.2,.4,.45],s:21,d:[1,0,0,1]},
+ {id:'keiko',n:'Keiko',a:31,job:'Ceramic artist',bio:'Studio by day, live music by night. I value honesty and space to create.',tags:['Art','Live music','Coffee','Film'],c:[.4,.55,.7,.4],s:5,d:[0,1,1,0]},
+ {id:'kwame',n:'Kwame',a:28,job:'Startup engineer',bio:'Building something I believe in. Looking for a partner who’s building too.',tags:['Travel','Hiking','Live music','Board games'],c:[.6,.8,.6,.8],s:33,d:[1,1,1,1]},
+ {id:'sofia',n:'Sofia',a:24,job:'Grad student',bio:'Spontaneous, affectionate, forever late but always sincere.',tags:['Dancing','Live music','Volunteering','Film'],c:[.3,.9,.3,.9],s:40,d:[0,0,1,0]},
+ {id:'omar',n:'Omar',a:40,job:'Chef & restaurant owner',bio:'Divorced, hopeful, a good listener. Faith and family keep me grounded.',tags:['Cooking','Gardening','Travel','Books'],c:[.9,.4,.65,.5],s:51,d:[1,1,0,1]}
+];
+const TITLES=['The Grounded Romantic','The Adventurous Heart','The Honest Communicator','The Devoted Nurturer','The Clear-Eyed Builder'];
+const STR=['You know what you stand for, and it shows in steady choices.','You bring energy and curiosity to a shared life.','You say what you mean and make room for the other person.','You express care in ways people can actually feel.','You know your limits and protect them with clarity.'];
+const BLIND=['Strong convictions can make it hard to hear a very different view.','A strong rhythm for fun or routine can leave less room for your partner’s pace.','Your way of handling tension may land differently than you intend.','You may assume your partner reads affection the way you show it.','A long must-have list can screen out good people before you meet them.'];
+const WHY=['Your values line up on the things that quietly shape a life together.','Your rhythms for rest, fun and travel fit together.','You handle tension in compatible ways, which makes repair easier.','You give and receive affection in similar ways.','Your must-haves are respected on both sides.'];
+const FRIC=['Priorities around family, faith or money may differ. Talk about them early.','Your pace of life (social energy, travel, routine) may need some negotiating.','You may handle conflict differently, so agree on how you’ll repair after arguments.','You may show and want affection differently, so say out loud what feels loving.','Some must-haves may not match. Talk about them before getting attached.'];
+const ASK=['What would we each need to feel secure about family, money and faith over the next five years?','What does an ordinary good week look like for you, and where do we overlap?','When we disagree, what helps you feel heard, and what shuts you down?','How do you like to be cared for on a hard day?','Which of your must-haves is truly non-negotiable, and which is a strong preference?'];
+
+/* ============================================================
+   2. STATE & UTILITIES
+   ============================================================ */
+const KEY='soulmate-compass-v1';
+let S={ans:{},step:0,saved:[],passed:[],f:{min:0,tag:'',sort:'best'}};
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r));}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp=x=>Math.max(0,Math.min(1,x));
+const rnd=n=>{const x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x)};
+const N=Q.length;
+const answered=()=>Object.keys(S.ans).length;
+const done=()=>answered()>=N;
+let focusSel=null,loaded=false;
+
+/* Default answer when a question has not been touched yet */
+const defA=q=>q.t==='s'?50:q.t==='r'?q.items.map((_,i)=>i):undefined;
+const getA=i=>S.ans[i]!==undefined?S.ans[i]:defA(Q[i]);
+/* Normalise any answer to a 0..1 trait value */
+function norm(q,a){
+  if(q.t==='s')return a/100;
+  if(q.t==='r')return 1-a.indexOf(0)/(a.length-1);
+  return q.o[a].v;
+}
+const uv=i=>norm(Q[i],getA(i));
+
+/* ============================================================
+   3. COMPATIBILITY LOGIC
+   ============================================================ */
+/* Candidate's value for question i (deterministic, seeded) */
+function cv(p,i){
+  const q=Q[i];
+  if(q.c===4)return p.d[i-16]?1:0;
+  return clamp(p.c[q.c]+(rnd(p.s*31+i)-.5)*.5);
+}
+/* Your own category scores, 0-100 (used for the radar) */
+function myCats(){
+  return CATS.map((_,c)=>{const ids=Q.map((q,i)=>q.c===c?i:-1).filter(i=>i>=0);
+    return Math.round(100*ids.reduce((s,i)=>s+uv(i),0)/ids.length);});
+}
+/* Score = weighted similarity across categories; any must-have mismatch caps at 40% */
+const cache={};
+function score(p){
+  if(cache[p.id+JSON.stringify(S.ans)])return cache[p.id+JSON.stringify(S.ans)];
+  const sims=[],miss=[];
+  const cats=CATS.map((C,c)=>{
+    const ids=Q.map((q,i)=>q.c===c?i:-1).filter(i=>i>=0);
+    let s;
+    if(c===4){
+      const musts=ids.filter(i=>uv(i)===1);
+      ids.forEach(i=>{if(uv(i)===1&&!cv(p,i))miss.push(Q[i].n)});
+      s=musts.length?1-miss.length/musts.length:1;
+    }else{
+      s=ids.reduce((a,i)=>{const m=1-Math.abs(uv(i)-cv(p,i));sims.push({n:Q[i].n,s:m});return a+m},0)/ids.length;
+    }
+    return {k:C.k,w:C.w,s};
+  });
+  let raw=cats.reduce((a,c)=>a+c.s*c.w,0)/cats.reduce((a,c)=>a+c.w,0)*100;
+  const capped=miss.length>0&&raw>40;
+  const total=Math.round(miss.length?Math.min(raw,40):raw);
+  sims.sort((a,b)=>b.s-a.s);
+  return cache[p.id+JSON.stringify(S.ans)]={total,raw:Math.round(raw),cats,capped,miss,shared:sims.slice(0,3).map(x=>x.n),
+    low:[...cats.keys()].sort((a,b)=>cats[a].s-cats[b].s)};
+}
+const label=t=>t>=75?'Strong fit':t>=55?'Promising':'Worth exploring';
+const ringCol=t=>t>=75?'var(--sage)':t>=55?'var(--gold)':'var(--rose)';
+const friction=(p,r)=>r.capped||r.miss.length?`You marked “${r.miss[0]}” as a must-have, and ${p.n} may not share it.`:FRIC[r.low[0]];
+
+/* ============================================================
+   4. RENDER HELPERS
+   ============================================================ */
+function ring(t,size=64){
+  const R=size/2-6,C=+(2*Math.PI*R).toFixed(1);
+  return `<div class="ring" style="width:${size}px;height:${size}px" role="img" aria-label="${t} percent compatibility">
+  <svg width="${size}" height="${size}"><circle class="bg" cx="${size/2}" cy="${size/2}" r="${R}"/>
+  <circle class="fg" cx="${size/2}" cy="${size/2}" r="${R}" stroke="${ringCol(t)}" style="--c:${C}" stroke-dasharray="${C}" stroke-dashoffset="${(C*(1-t/100)).toFixed(1)}"/></svg>
+  <b aria-hidden="true">${t}%</b></div>`;
+}
+function radar(vals){
+  const cx=130,cy=130,R=90,n=5,pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[cx+r*Math.cos(a),cy+r*Math.sin(a)]};
+  const poly=r=>[...Array(n)].map((_,i)=>pt(i,r).map(x=>x.toFixed(1)).join(',')).join(' ');
+  const shape=vals.map((v,i)=>pt(i,R*v/100).map(x=>x.toFixed(1)).join(',')).join(' ');
+  return `<svg viewBox="0 0 260 260" role="img" aria-label="Radar chart: ${AXES.map((a,i)=>a+' '+vals[i]).join(', ')}" style="max-width:320px;width:100%">
+  ${[.33,.66,1].map(f=>`<polygon points="${poly(R*f)}" fill="none" stroke="var(--line)"/>`).join('')}
+  ${[...Array(n)].map((_,i)=>{const[x,y]=pt(i,R);return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--line)"/>`}).join('')}
+  <polygon points="${shape}" fill="var(--rose)" fill-opacity=".3" stroke="var(--rose)" stroke-width="2.5"/>
+  ${AXES.map((a,i)=>{const[x,y]=pt(i,R+22);return `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="600" fill="var(--ink)">${a}</text>`}).join('')}</svg>`;
+}
+const empty=(icon,t,p,cta)=>`<div class="card empty"><div class="big" aria-hidden="true">${icon}</div><h2>${t}</h2><p class="mute">${p}</p>${cta}</div>`;
+const needQuiz=()=>empty('🧭','Let’s start with you','Your matches are shaped by your answers. It takes about 5 minutes.','<a class="btn" href="#quiz">Take the quiz</a>');
+
+/* ============================================================
+   5. VIEWS
+   ============================================================ */
+function vWelcome(){
+  return `<section class="hero"><h1>Find the love that fits who you really are.</h1>
+  <p class="lead">Answer a few honest questions, understand what you need, then see matches with clear reasons, including the friction.</p>
+  <a class="btn" href="#quiz" data-a="start">${answered()?'Continue my journey':'Start my journey'}</a>
+  <ul class="trust"><li><b>🔒 Private</b><br><span class="mute small">Answers stay on your device.</span></li>
+  <li><b>🌿 No judgment</b><br><span class="mute small">There are no wrong answers, only yours.</span></li>
+  <li><b>⏱ About 5 minutes</b><br><span class="mute small">${N} short questions, one at a time.</span></li></ul></section>`;
+}
+
+function vQuiz(){
+  const i=Math.min(S.step,N-1),q=Q[i],a=getA(i),sec=CATS[q.c].k;
+  let body='';
+  if(q.t==='s'){
+    body=`<input type="range" min="0" max="100" value="${a}" data-s="1" aria-label="${esc(q.q)}"><div class="row between small mute"><span>${q.lo}</span><span>${q.hi}</span></div>`;
+  }else if(q.t==='r'){
+    body=`<p class="small mute">Use the arrows to reorder. Top means most important.</p><div role="list">`+a.map((idx,pos)=>
+     `<div class="rk" role="listitem"><b>${pos+1}</b><span>${esc(q.items[idx])}</span>
+      <button class="ic" data-a="mv" data-p="${pos}" data-d="-1" ${pos===0?'disabled':''} aria-label="Move ${esc(q.items[idx])} up">↑</button>
+      <button class="ic" data-a="mv" data-p="${pos}" data-d="1" ${pos===a.length-1?'disabled':''} aria-label="Move ${esc(q.items[idx])} down">↓</button></div>`).join('')+'</div>';
+  }else{
+    body=`<div role="radiogroup" aria-label="${esc(q.q)}">`+q.o.map((o,k)=>
+      `<button class="opt" role="radio" aria-checked="${a===k}" data-a="opt" data-k="${k}">${esc(o.l)}</button>`).join('')+'</div>';
+  }
+  const can=q.t==='c'||q.t==='y'?S.ans[i]!==undefined:true;
+  return `<div class="card" style="max-width:640px;margin:0 auto"><p class="small mute row between"><span><b>${sec}</b></span><span>Question ${i+1} of ${N}</span></p>
+  <h2 id="qh">${esc(q.q)}</h2><p class="small mute">There are no wrong answers. Go with your gut.</p>${body}
+  <div class="row between" style="margin-top:24px"><button class="btn ghost" data-a="back" ${i===0?'disabled':''}>Back</button>
+  <button class="btn" data-a="next" ${can?'':'disabled'}>${i===N-1?'See my profile':'Next'}</button></div>
+  <p class="small mute" style="margin:16px 0 0">Progress saves automatically.</p></div>`;
+}
+
+function vProfile(){
+  if(!done())return needQuiz();
+  const v=myCats(),ord=[...v.keys()].sort((a,b)=>v[b]-v[a]);
+  const g=i=>uv(i),m=[];
+  m.push(g(0)>.6?'someone who treats family as central':'someone who respects your independence from family');
+  m.push(g(4)>.6?'a partner who enjoys being out and about':'a partner who loves calm, quiet time');
+  m.push(g(10)>.6?'honest, direct conversations':'gentle, patient conversations');
+  m.push(g(13)>.6?'plenty of physical affection':'affection that is warm but not constant');
+  const musts=[16,17,18,19].filter(i=>uv(i)===1).map(i=>Q[i].n);
+  return `<h1>${TITLES[ord[0]]}</h1><p class="mute">Your Love Profile: a snapshot of your answers, not a label.</p>
+  <div class="grid g2"><div class="card" style="text-align:center"><h2>Your five traits</h2>${radar(v)}</div>
+  <div class="card"><h3>Top strengths</h3><ul class="clean">${ord.slice(0,3).map(c=>`<li><b>${AXES[c]} (${v[c]}).</b> ${STR[c]}</li>`).join('')}</ul>
+  <h3>Blind spots to watch</h3><ul class="clean">${ord.slice(0,2).map(c=>`<li><b>${AXES[c]}.</b> ${BLIND[c]}</li>`).join('')}</ul></div></div>
+  <div class="card" style="margin-top:16px;background:var(--soft)"><h3>What you need in a partner</h3>
+  <p>You seem to thrive with ${m[0]}, ${m[1]}, and ${m[2]}, along with ${m[3]}. ${musts.length?`Your must-haves: ${musts.join(', ')}.`:'You didn’t mark any must-haves, which gives you wide room to explore.'}</p>
+  <a class="btn" href="#matches">See my matches</a> <button class="btn ghost" data-a="retake">Retake quiz</button></div>`;
+}
+
+function card(p){
+  const r=score(p),sv=S.saved.includes(p.id);
+  return `<article class="card"><div class="row" style="flex-wrap:nowrap;gap:16px">${ring(r.total)}
+  <div><h3 style="margin:0">${p.n}, ${p.a}</h3><div class="small mute">${p.job} · ${label(r.total)}</div></div></div>
+  <p style="margin:16px 0 8px">${esc(p.bio)}</p>
+  <div class="row" style="margin-bottom:8px">${p.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+  <p class="small" style="margin:8px 0 4px"><b>You’re alike in:</b> ${r.shared.map(s=>`<span class="tag s">${s}</span>`).join(' ')}</p>
+  <p class="fr" style="margin:8px 0 16px"><b>Possible friction:</b> ${esc(friction(p,r))}</p>
+  <div class="row"><a class="btn" href="#match-detail/${p.id}">View insights</a>
+  <button class="btn ghost" data-a="${sv?'unsave':'save'}" data-id="${p.id}" aria-pressed="${sv}">${sv?'♥ Saved':'♡ Save'}</button></div></article>`;
+}
+function list(){
+  const f=S.f;
+  let L=P.filter(p=>!S.passed.includes(p.id)&&score(p).total>=f.min&&(!f.tag||p.tags.includes(f.tag)));
+  L.sort((a,b)=>f.sort==='values'?score(b).cats[0].s-score(a).cats[0].s:score(b).total-score(a).total);
+  if(!L.length)return empty('🌱','No matches fit those filters','Try lowering the minimum score or clearing the interest filter.','<button class="btn" data-a="clear">Clear filters</button>');
+  return `<div class="grid g2">${L.map(card).join('')}</div>`;
+}
+function vMatches(){
+  if(!done())return needQuiz();
+  if(!loaded)return `<h1>Your matches</h1><div class="grid g2" aria-busy="true"><div class="skel"></div><div class="skel"></div></div>`;
+  const tags=[...new Set(P.flatMap(p=>p.tags))].sort(),f=S.f;
+  return `<h1>Your matches</h1><p class="mute">Ranked by compatibility insight. No one here is “the one” on paper alone.</p>
+  <div class="filters card" style="padding:16px"><label>Minimum score: <output id="mo">${f.min}%</output>
+  <input type="range" id="fmin" min="0" max="90" step="5" value="${f.min}" aria-label="Minimum compatibility score"></label>
+  <label>Interest<select id="ftag"><option value="">Any</option>${tags.map(t=>`<option ${f.tag===t?'selected':''}>${t}</option>`).join('')}</select></label>
+  <label>Sort by<select id="fsort"><option value="best" ${f.sort==='best'?'selected':''}>Best match</option><option value="values" ${f.sort==='values'?'selected':''}>Shared values</option></select></label>
+  ${S.passed.length?`<button class="btn ghost" data-a="unpass">Show ${S.passed.length} passed</button>`:''}</div>
+  <div id="list">${list()}</div>`;
+}
+
+function vDetail(id){
+  const p=P.find(x=>x.id===id);
+  if(!p)return empty('🔍','We couldn’t find that person','They may have been removed.','<a class="btn" href="#matches">Back to matches</a>');
+  if(!done())return needQuiz();
+  const r=score(p),sv=S.saved.includes(p.id),ord=[...r.cats.keys()].sort((a,b)=>r.cats[b].s-r.cats[a].s);
+  return `<a href="#matches">← All matches</a>
+  <div class="card" style="margin:16px 0"><div class="row" style="gap:24px;flex-wrap:nowrap">${ring(r.total,96)}
+  <div><h1 style="margin:0">${p.n}, ${p.a}</h1><p class="mute" style="margin:0">${p.job} · ${label(r.total)}</p></div></div>
+  <p style="margin-top:16px">${esc(p.bio)}</p>
+  <div class="row"><button class="btn" data-a="${sv?'unsave':'save'}" data-id="${p.id}" aria-pressed="${sv}">${sv?'♥ Saved':'♡ Save'}</button>
+  <button class="btn ghost" data-a="pass" data-id="${p.id}">Pass</button>
+  <button class="btn ghost" data-a="date" data-id="${p.id}">Plan a first date idea</button></div>
+  <p id="dateidea" class="fr" style="margin-top:16px" hidden></p></div>
+  <div class="grid g2"><div class="card"><h2>Score breakdown</h2>
+  ${r.cats.map(c=>{const t=Math.round(c.s*100);return `<div class="bar-row"><div class="row between small"><b>${c.k}</b><span>${t}% · weight ×${c.w}</span></div>
+    <div class="t" role="img" aria-label="${c.k} ${t} percent"><i style="width:${t}%;background:${ringCol(t)}"></i></div></div>`}).join('')}
+  <p class="small mute">Overall = weighted average of these category similarities${r.miss.length?`. <b>A must-have mismatch (${r.miss.join(', ')}) caps the score at 40%</b>; without the cap it would be ${r.raw}%`:''}. Insights, not predictions.</p></div>
+  <div class="card"><h2>Why this works</h2><ul class="clean">${ord.slice(0,2).map(c=>`<li>${WHY[c]}</li>`).join('')}</ul>
+  <p class="fr"><b>Possible friction:</b> ${esc(friction(p,r))}</p>
+  <h3>Conversation starters</h3><ul class="clean">${p.tags.slice(0,3).map(t=>`<li>${TAGS[t].s}</li>`).join('')}</ul></div></div>
+  <div class="card" style="margin-top:16px"><h2>Questions to ask before getting serious</h2><ul class="clean">${r.low.slice(0,3).map(c=>`<li>${ASK[c]}</li>`).join('')}</ul></div>`;
+}
+
+function vSaved(){
+  if(!done())return needQuiz();
+  const L=S.saved.map(id=>P.find(p=>p.id===id)).filter(Boolean);
+  if(!L.length)return empty('💌','Nothing saved yet','Save a few matches to compare them side by side.','<a class="btn" href="#matches">Browse matches</a>');
+  const C=L.slice(0,3);
+  const hh=p=>{const c=score(p).cats,head=Math.round((c[0].s+c[1].s+c[4].s)/3*100),heart=Math.round((c[2].s+c[3].s)/2*100);
+    return `Head ${head} · Heart ${heart}. ${head>heart+8?'Looks right on paper; check the emotional rhythm.':heart>head+8?'Feels natural; test the practical details.':'Head and heart are in step.'}`};
+  return `<h1>Saved &amp; compare</h1><p class="mute">${L.length>3?'Comparing your first 3 saved. Remove one to swap.':'Comparing up to 3 saved matches.'}</p>
+  <div class="card scroll"><table><thead><tr><th scope="col"><span class="sr">Category</span></th>${C.map(p=>`<th scope="col"><a href="#match-detail/${p.id}">${p.n}, ${p.a}</a></th>`).join('')}</tr></thead><tbody>
+  <tr><th scope="row">Overall</th>${C.map(p=>`<td>${ring(score(p).total,64)}</td>`).join('')}</tr>
+  ${CATS.map((c,i)=>`<tr><th scope="row">${c.k}</th>${C.map(p=>`<td>${Math.round(score(p).cats[i].s*100)}%</td>`).join('')}</tr>`).join('')}
+  <tr><th scope="row">Possible friction</th>${C.map(p=>`<td>${esc(friction(p,score(p)))}</td>`).join('')}</tr>
+  <tr><th scope="row">Head vs. Heart</th>${C.map(p=>`<td>${hh(p)}</td>`).join('')}</tr>
+  <tr><th scope="row"><span class="sr">Actions</span></th>${C.map(p=>`<td><button class="btn ghost" data-a="unsave" data-id="${p.id}">Remove</button></td>`).join('')}</tr></tbody></table></div>`;
+}
+
+/* ============================================================
+   6. ROUTER
+   ============================================================ */
+const NAV=[['profile','🧭','Profile'],['matches','💞','Matches'],['saved','🔖','Saved']];
+function render(anim=true){
+  const [r,id]=(location.hash.slice(1)||'welcome').split('/');
+  const V={welcome:vWelcome,quiz:vQuiz,profile:vProfile,matches:vMatches,'match-detail':()=>vDetail(id),saved:vSaved};
+  const fn=V[r]||vWelcome;
+  $('#app').innerHTML=`<div class="view${anim?' in':''}">${fn()}</div>`;
+  const nav=NAV.map(([k,ic,t])=>`<a href="#${k}" ${r===k||(k==='matches'&&r==='match-detail')?'aria-current="page"':''}><span aria-hidden="true">${ic}</span> ${t}</a>`).join('');
+  $('#navD').innerHTML=nav;$('#navM').innerHTML=nav;
+  const pct=Math.round(answered()/N*100);
+  $('#pgi').style.width=pct+'%';$('#pg').setAttribute('aria-valuenow',pct);
+  document.title=`${r==='welcome'?'':r.replace('-',' ')+' · '}Soulmate Compass`;
+  if(anim){window.scrollTo(0,0);const h=$('#app h1,#app h2');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}}
+  if(focusSel){const el=$(focusSel);if(el)el.focus();focusSel=null}
+  if(r==='matches'&&!loaded&&done()){setTimeout(()=>{loaded=true;if(location.hash==='#matches')render(false)},350)}
+}
+window.addEventListener('hashchange',()=>render(true));
+
+/* ============================================================
+   7. EVENTS
+   ============================================================ */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;
+  const a=b.dataset.a,id=b.dataset.id,i=Math.min(S.step,N-1);
+  if(a==='opt'){S.ans[i]=+b.dataset.k;save();render(false);focusSel=`[data-k="${b.dataset.k}"]`;render(false);}
+  else if(a==='mv'){const arr=[...getA(i)],p=+b.dataset.p,d=+b.dataset.d;[arr[p],arr[p+d]]=[arr[p+d],arr[p]];S.ans[i]=arr;save();
+    focusSel=`[data-a="mv"][data-p="${p+d}"][data-d="${d}"]:not([disabled])`;render(false);}
+  else if(a==='next'){if(S.ans[i]===undefined)S.ans[i]=getA(i);
+    if(i<N-1){S.step=i+1;save();render(true)}else{save();location.hash='#profile'}}
+  else if(a==='back'){S.step=Math.max(0,i-1);save();render(true)}
+  else if(a==='retake'){if(confirm('Retake the quiz? Your current answers will be cleared.')){S.ans={};S.step=0;save();location.hash='#quiz';render(true)}}
+  else if(a==='save'||a==='unsave'){S.saved=a==='save'?[...new Set([...S.saved,id])]:S.saved.filter(x=>x!==id);save();
+    focusSel=`[data-id="${id}"][data-a]`;render(false)}
+  else if(a==='pass'){S.passed.push(id);save();location.hash='#matches'}
+  else if(a==='unpass'){S.passed=[];save();render(false)}
+  else if(a==='clear'){S.f={min:0,tag:'',sort:'best'};save();render(false)}
+  else if(a==='date'){const p=P.find(x=>x.id===id),t=$('#dateidea');t.hidden=false;
+    t.innerHTML=`<b>First date idea:</b> ${TAGS[p.tags[0]].d} Keep it to 1–2 hours, in a public place.`}
+});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.s){S.ans[Math.min(S.step,N-1)]=+t.value;save();$('#pgi').style.width=Math.round(answered()/N*100)+'%'}
+  else if(t.id==='fmin'){S.f.min=+t.value;$('#mo').textContent=t.value+'%';save();$('#list').innerHTML=list()}
+  else if(t.id==='ftag'){S.f.tag=t.value;save();$('#list').innerHTML=list()}
+  else if(t.id==='fsort'){S.f.sort=t.value;save();$('#list').innerHTML=list()}
+});
+if(!location.hash)location.hash='#welcome';
+render(true);
+</script>
+</body>
+</html>

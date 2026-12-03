@@ -1,60 +1,52 @@
-# Soulmate Compatibility API
+# Soulmate Compass
 
-A beginner-friendly FastAPI backend for comparing two people's relationship preferences.
+A static HTML frontend connected to a FastAPI compatibility backend.
 
-**Important:** This is a fun conversation starter, not a scientific test. It cannot identify a destined soulmate or predict whether a relationship will succeed.
+**Important:** This app compares a few self-reported preferences. It is a conversation starter, not a scientific test or a prediction of relationship success.
+
+## Repository files
+
+- `index.html` — frontend, including the existing quiz and a two-person API comparison form
+- `main.py` — FastAPI backend
+- `requirements.txt` — Python dependencies
 
 ## Run locally
 
-1. Create and activate a virtual environment (optional but recommended).
-2. Install dependencies:
+1. Install Python 3.10 or newer.
+2. In a terminal opened in this repository, install dependencies:
 
    ```bash
    pip install -r requirements.txt
    ```
 
-3. Start the server:
+3. Start the backend:
 
    ```bash
    uvicorn main:app --reload
    ```
 
-4. Open the interactive API documentation at http://127.0.0.1:8000/docs
+4. Open the interactive API docs at http://127.0.0.1:8000/docs.
+5. Open `index.html` in a browser. In “Compare two people's answers”, keep the Backend URL as `http://127.0.0.1:8000`, click **Test connection**, then submit the two profiles.
 
-## Endpoints
+Alternatively, serve the frontend with `python -m http.server 5500` and visit http://127.0.0.1:5500.
 
-- `GET /` - welcome message
-- `GET /health` - health check
-- `GET /questions` - valid questionnaire options
-- `POST /compatibility` - compare two profiles
+## Deploy online
 
-## Example request for POST /compatibility
+GitHub stores the code but does not run the Python API. Deploy `main.py` as a Python web service (for example, on Render) with this start command:
 
-```json
-{
-  "person_one": {
-    "name": "Alex",
-    "answers": {
-      "love_language": "quality_time",
-      "core_value": "honesty",
-      "lifestyle": "balanced",
-      "priority": "personal_growth"
-    }
-  },
-  "person_two": {
-    "name": "Jordan",
-    "answers": {
-      "love_language": "quality_time",
-      "core_value": "kindness",
-      "lifestyle": "balanced",
-      "priority": "personal_growth"
-    }
-  }
-}
+```bash
+uvicorn main:app --host 0.0.0.0 --port $PORT
 ```
 
-The response includes a percentage based on matching answers and lists the areas that match or differ. The percentage is only a simple comparison of the four answers.
+Then enter the deployed API's HTTPS URL in the frontend's **Backend URL** field. For production, restrict CORS in `main.py` to the exact frontend origin rather than allowing all origins.
+
+## API endpoints
+
+- `GET /` — welcome message
+- `GET /health` — health check
+- `GET /questions` — valid questionnaire choices
+- `POST /compatibility` — compare two profiles
 
 ## Privacy
 
-This starter backend does not save profiles or answers to a database. If you later add storage, obtain clear consent, collect only necessary information, and protect personal data.
+The backend does not store submitted names or answers. Do not submit sensitive personal information. If you add accounts or storage later, obtain consent and add appropriate security and privacy protections.

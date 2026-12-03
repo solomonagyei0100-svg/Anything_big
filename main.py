@@ -2,6 +2,7 @@ from enum import Enum
 from typing import Dict, List
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 app = FastAPI(
@@ -9,6 +10,10 @@ app = FastAPI(
     description="A fun questionnaire that compares two people's relationship preferences.",
     version="1.0.0",
 )
+
+
+# Allow the static frontend to call this API. Restrict this to your frontend URL in production.
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_credentials=False, allow_methods=["*"], allow_headers=["*"])
 
 
 class LoveLanguage(str, Enum):
